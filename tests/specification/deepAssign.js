@@ -148,7 +148,8 @@ test(`deepAssignAdded should work for Date`, t => {
 test(`deepAssignAdded should work for RegExp`, t => {
     const target = {};
 
-    const regex1 = new RegExp(`\\w+`);
+    const regex1 = /abc/iy;
+    regex1.lastIndex = 1;
     const source = { a: { b: regex1 } };
 
     deepAssignAdded(target, source);
@@ -156,6 +157,11 @@ test(`deepAssignAdded should work for RegExp`, t => {
     t.deepEqual(target.a.b, regex1);
     t.is(String(target.a.b), String(regex1));
     t.is(target.a.b.constructor, RegExp);
+    t.not(target.a.b, regex1);
+    t.is(target.a.b.flags, regex1.flags);
+    t.is(target.a.b.lastIndex, 1);
+    t.true(target.a.b.test(` ABC`));
+    t.is(regex1.lastIndex, 1);
 });
 
 [
