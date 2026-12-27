@@ -55,7 +55,9 @@ const deepCopyAdded = x => {
         return new Date(x);
     }
     if (x instanceof RegExp) {
-        return new RegExp(x);
+        const regex = new RegExp(x);
+        regex.lastIndex = x.lastIndex;
+        return regex;
     }
     if (x instanceof Set) {
         return new Set(Array.from(x, deepCopyAdded));
@@ -69,7 +71,7 @@ const deepCopyAdded = x => {
         return map;
     }
     if (Array.isArray(x)) {
-        return x.map(deepCopy);
+        return x.map(deepCopyAdded);
     }
     if (ArrayBuffer.isView(x) && !(x instanceof DataView)) {
         return new x.constructor(x);
@@ -77,7 +79,7 @@ const deepCopyAdded = x => {
 
     const copy = {};
     Object.entries(x).forEach(([key, value]) => {
-        copy[key] = deepCopy(value);
+        copy[key] = deepCopyAdded(value);
     });
 
     return copy;
@@ -162,7 +164,7 @@ const deepAssignAdded = (target, ...sources) => {
                 return;
             }
             if (value instanceof RegExp) {
-                target[key] = new RegExp(value);
+                target[key] = deepCopyAdded(value);
                 return;
             }
             if (value instanceof Set) {

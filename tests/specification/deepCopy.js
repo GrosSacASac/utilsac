@@ -80,6 +80,33 @@ test(`deepCopyAdded should work with RegEx`, t => {
     t.deepEqual(copiedRegex, sourceRegex);
 });
 
+test(`deepCopyAdded should preserve RegExp flags and match position`, t => {
+    const regex = /[a-z]+/gi;
+    const text = `ONE TWO`;
+    regex.exec(text);
+
+    const copy = deepCopyAdded(regex);
+
+    t.not(copy, regex);
+    t.is(copy.flags, regex.flags);
+    t.is(copy.lastIndex, 3);
+    t.is(copy.exec(text)[0], `TWO`);
+    t.is(regex.lastIndex, 3);
+});
+
+test(`deepCopyAdded should copy RegExp inside objects and arrays`, t => {
+    const regex = /abc/y;
+    regex.lastIndex = 1;
+    const copy = deepCopyAdded({patterns: [regex]});
+    const [pattern] = copy.patterns;
+
+    t.not(pattern, regex);
+    t.is(pattern.flags, regex.flags);
+    t.is(pattern.lastIndex, 1);
+    t.true(pattern.test(` abc`));
+    t.is(regex.lastIndex, 1);
+});
+
 test(`deepCopyAdded should work with Set`, t => {
     const a = new Set([1, 2, 3]);
     const b = new Set([1, 2, 3]);
