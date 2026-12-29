@@ -504,7 +504,7 @@ const arraysMatch = function(arr1, arr2) {
     }
 
     // Check if all items exist and are in the same order
-    for (let i = 0; i < arr1.length; i = +1) {
+    for (let i = 0; i < arr1.length; i += 1) {
         if (arr1[i] !== arr2[i]) {
             return false;
         }

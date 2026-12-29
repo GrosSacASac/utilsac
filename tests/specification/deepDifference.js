@@ -2,6 +2,32 @@ import test from "ava";
 import { deepDifference } from "../../deep.js";
 
 
+test(`deepDifference compares rows past the second element`, t => {
+    const a = [[1, 2, 3], [1, 2, 3]];
+    const b = [[1, 2, 3], [1, 2, 4]];
+
+    // Fail promptly if the comparison gets stuck on index 1 again.
+    let reads = 0;
+    Object.defineProperty(a[0], 1, {
+        get() {
+            reads += 1;
+            if (reads > a[0].length) {
+                throw new Error(`Repeatedly reading the second element`);
+            }
+            return 2;
+        },
+    });
+
+    t.deepEqual(deepDifference(a, b), {
+        additions: [],
+        removals: [],
+        changes: [
+            { name: [`1`], oldValue: a[1], newValue: b[1] },
+        ],
+    });
+});
+
+
 test(`deep difference should return new object with keys Additions, Removals, Changes`, t => {
     const a = {
         same: 7,
