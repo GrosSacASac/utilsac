@@ -131,6 +131,21 @@ test(`deepCopyAdded should work with Map`, t => {
     t.notDeepEqual(deepCopyAdded(a), c);
 });
 
+test(`deepCopyAdded should work with Map recursive`, t => {
+    const a = [new Map([
+        [1, 2],
+        [2, 3],
+    ])];
+    const b = [new Map([
+        [1, 2],
+        [2, 3],
+    ])];
+    const c = [new Map([[4, 8, 9, 6]])];
+
+    t.deepEqual(deepCopyAdded(a), b);
+    t.notDeepEqual(deepCopyAdded(a), c);
+});
+
 test(`deepCopyAdded should create new set references`, t => {
     const a = new Set([1, 2, 3]);
 
