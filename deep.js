@@ -407,28 +407,18 @@ const deepDifference = function(obj1, obj2) {
             return;
         }
         
-        //if object call deepDifference recursively
         if (type1 === `[object Object]`) {
-            const nameArray = [];
-            nameArray.push(key);
-            const objdeepDifference = deepDifference(item1, item2);
-            if (objdeepDifference.additions.length > 0) {
-                nameArray.push(objdeepDifference.additions[0].name[0]);
-                const added = {
-                    name: nameArray,
-                    value: objdeepDifference.additions[0].value,
-                };
-                deepDifferences.additions.push(added);
-            }
-            if (objdeepDifference.removals.length > 0) {
-                nameArray.push(objdeepDifference.removals[0].name[0]);
-                const removed = {
-                    name: nameArray,
-                    value: objdeepDifference.removals[0].value,
-                };
-                deepDifferences.removals.push(removed);
+            if (type2 !== type1) {
+                deepDifferences.changes.push({ name: [key], oldValue: item1, newValue: item2 });
+                return;
             }
 
+            const nested = deepDifference(item1, item2);
+            for (const kind of Object.keys(nested)) {
+                for (const entry of nested[kind]) {
+                    deepDifferences[kind].push({ ...entry, name: [key, ...entry.name] });
+                }
+            }
             return;
         }
 

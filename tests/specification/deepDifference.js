@@ -72,3 +72,33 @@ test(`deep difference should return new object with keys Additions, Removals, Ch
         ],
     });
 });
+
+test(`deepDifference keeps distinct paths for all nested differences`, t => {
+    const before = { a: { b: { x: 1, y: 2, z: 3 } } };
+    const after = { a: { b: { x: 4, u: 5, v: 6 } } };
+
+    t.deepEqual(deepDifference(before, after), {
+        additions: [
+            { name: [`a`, `b`, `u`], value: 5 },
+            { name: [`a`, `b`, `v`], value: 6 },
+        ],
+        removals: [
+            { name: [`a`, `b`, `y`], value: 2 },
+            { name: [`a`, `b`, `z`], value: 3 },
+        ],
+        changes: [
+            { name: [`a`, `b`, `x`], oldValue: 1, newValue: 4 },
+        ],
+    });
+});
+
+test(`deepDifference reports replacement of a nested object`, t => {
+    const oldValue = { x: 1 };
+    for (const newValue of [null, 1]) {
+        t.deepEqual(deepDifference({ a: oldValue }, { a: newValue }), {
+            additions: [],
+            removals: [],
+            changes: [{ name: [`a`], oldValue, newValue }],
+        });
+    }
+});
